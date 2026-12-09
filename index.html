@@ -36,7 +36,7 @@ async function load(silent=false){if(state.loading||!url||!key)return;setLoading
 
 let viewMode='person',plan=[],arrived=[],alerts=[],operation=null,writing=false;
 const label=g=>g.name+' · '+g.family;
-const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
 function element(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function action(text,fn){const b=element('button',text,'deskBtn');b.disabled=writing;b.onclick=fn;return b}
 function present(g){return arrived.some(a=>a.id===label(g))}
@@ -79,4 +79,5 @@ renderTables();
 })();
 </script>
 </body></html>
+
 
