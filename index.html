@@ -2,18 +2,59 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#284639"><meta name="robots" content="noindex,nofollow"><title>Recepção | Caroline &amp; Gabriel</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f8f6f0;color:#203b2d;font:16px/1.45 system-ui,-apple-system,sans-serif}main{width:min(100%,48rem);margin:auto;padding:20px 14px;padding-bottom:max(24px,env(safe-area-inset-bottom));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}header{background:#284639;color:#fff9ea;border-bottom:3px double #cab58f;padding:max(16px,env(safe-area-inset-top)) 16px 17px;text-align:center}h1{font:italic clamp(1.8rem,6vw,2.7rem)/1.2 Georgia,serif;margin:0}header small{color:#e7d9bd}button,input,select{font:inherit;min-height:46px;border:1px solid #c7ccbe;border-radius:12px;padding:8px 12px;background:#fffef9;color:inherit}button{cursor:pointer;touch-action:manipulation}.card{padding:clamp(12px,3vw,23px);background:#fffefa;border:1px solid #dddacd;border-radius:18px}#login{max-width:24rem;margin:5vh auto}label{display:block;margin-bottom:6px}input{width:100%;min-width:0;font-size:16px}#login button{margin-top:12px;width:100%;background:#34523d;color:white}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}#count{font-weight:650}.tabs{display:flex;gap:5px}.tabs button{border-radius:24px;font-size:.88rem}.tabs [aria-pressed=true]{background:#34523d;color:white}#list{margin-top:12px}.row{padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid #e7e5dc}.row strong,.row small{display:block;overflow-wrap:anywhere}.row small{color:#5d6b5e}.mark{min-width:7.1em;font-size:.93rem;font-weight:650}.away{color:#8d302f;background:#fff0ee;border-color:#d8a5a0}.here{color:#175432;background:#e3f3e8;border-color:#94bda0}.table{border-top:1px solid #deded3}.table summary{cursor:pointer;padding:13px 0;min-height:46px;font-weight:650}.table summary small{font-weight:400;color:#566457;margin-left:8px}.bulk{margin:6px 0 14px}.assign{font-size:.88rem;color:#526649}.assign summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.assign select{max-width:100%;width:100%}#msg{margin:10px 0;color:#7e392f}#msg:empty{display:none}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #977845;outline-offset:2px}[hidden]{display:none!important}@media(max-width:350px){main{padding:10px 7px}.card{padding:9px}.row{gap:5px}.mark{min-width:0;padding:8px}.toolbar{align-items:flex-start}}@media(min-width:700px){main{padding-top:32px}.row{padding:13px 0}}
-button,summary,summary *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.match{background:#eef4e9;border-left:3px solid #59784e;padding:0 10px}.found{background:#fff3ce}.preview{display:block;margin:2px 0 0 16px;color:#456043;font-size:.88rem;font-weight:500}</style></head><body><header><h1>Caroline &amp; Gabriel</h1><small>Recepção do casamento</small></header><main><form id="login" class="card"><label for="key">Chave do painel</label><input id="key" type="password" required autocomplete="current-password"><button>Entrar</button></form><p id="msg" role="status"></p><section id="desk" class="card" hidden><div class="toolbar"><span id="count"></span></div><input id="search" type="search" placeholder="Buscar nome, família ou mesa" aria-label="Buscar nome, família ou mesa"><div id="list"></div></section></main><script>
+button,summary,summary *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.match{background:#eef4e9;border-left:3px solid #59784e;padding:0 10px}.found{background:#fff3ce}.preview{display:block;margin:2px 0 0 16px;color:#456043;font-size:.88rem;font-weight:500}#desk,#list,#list *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#desk input,#desk textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}#list .mark{width:7.8em}#msg.saving{position:fixed;right:12px;bottom:max(10px,env(safe-area-inset-bottom));margin:0;padding:6px 12px;background:#fffef9;border-radius:12px;pointer-events:none;z-index:2}</style></head><body><header><h1>Caroline &amp; Gabriel</h1><small>Recepção do casamento</small></header><main><form id="login" class="card"><label for="key">Chave do painel</label><input id="key" type="password" required autocomplete="current-password"><button>Entrar</button></form><p id="msg" role="status"></p><section id="desk" class="card" hidden><div class="toolbar"><span id="count"></span></div><input id="search" type="search" placeholder="Buscar nome, família ou mesa" aria-label="Buscar nome, família ou mesa"><div id="list"></div></section></main><script>
 const $=id=>document.getElementById(id),url='https://script.google.com/macros/s/AKfycbzez4hZuNjClGUXjwWY0ztPGSHzURSYx3ksZo2-dMn2aWA3CgJrIYJ7OM_OworX9VKjjg/exec';let key='',data=null,busy=false,reading=false,version=0;
 const yes=new Set(['Confirmado','Confirmado pelo WPP','Confirmado*']);const clean=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLowerCase();const guestId=g=>g.name+' · '+g.family;
 function queryJSONP(){return new Promise((resolve,reject)=>{if(!url||!key)return reject(Error('Informe a URL e a chave do painel.'));const cb='seatResponse'+Date.now();const script=document.createElement('script');let done=false;const finish=(error,data)=>{if(done)return;done=true;clearTimeout(timer);delete window[cb];script.remove();error?reject(error):resolve(data)};window[cb]=data=>finish(null,data);script.onerror=()=>finish(Error('Não foi possível acessar o Apps Script. Confira a URL, implantação e permissões.'));const timer=setTimeout(()=>finish(Error('Tempo limite na consulta à planilha.')),25000);script.src=url+'?callback='+encodeURIComponent(cb)+'&key='+encodeURIComponent(key)+'&_='+Date.now();document.head.appendChild(script)})}
 function el(tag,text,cls){const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node}
 function isHere(g){return data.arrived.some(a=>a.row===g.row||a.id===guestId(g))}
 function seat(g){return data.plan.find(s=>s.row===g.row)}
-function accept(d){if(!d.ok)throw Error(d.error||'Falha ao consultar a planilha.');const changed=JSON.stringify([d.guests,d.plan,d.arrived,d.seats])!==JSON.stringify(data&&[data.guests,data.plan,data.arrived,data.seats]);data=d;$('login').hidden=true;$('desk').hidden=false;if(changed)draw()}
+function accept(d){
+ if(!d.ok)throw Error(d.error||'Falha ao consultar a planilha.');
+ const structural=v=>JSON.stringify([v.guests,v.plan,v.seats]);
+ const rebuild=!data||structural(data)!==structural(d);
+ data=d;$('login').hidden=true;$('desk').hidden=false;
+ if(rebuild)draw();else updatePresence();
+}
 async function refresh(){if(!key||busy||reading)return;reading=true;const v=version;try{const d=await queryJSONP();if(v===version){accept(d);$('msg').textContent=(d.alerts||[]).join(' • ')}}catch(e){if(v===version)$('msg').textContent=e.message}finally{reading=false}}
-async function write(payload,verify){if(busy)return;busy=true;version++;const previous=data;try{if(payload.action==='presence'){const rows=new Set(payload.people.map(p=>p.row));data={...data,arrived:data.arrived.filter(a=>!rows.has(a.row)).concat(payload.present?payload.people:[])};}draw();$('msg').textContent='Salvando…';await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,key})});const d=await queryJSONP();accept(d);if(!verify(d))throw Error('A alteração não foi confirmada. Confira o status e tente novamente.');$('msg').textContent=(d.alerts||[]).join(' • ')}catch(e){if(data===previous||busy){data=previous;draw()}$('msg').textContent=e.message;busy=false;try{accept(await queryJSONP())}catch{} }finally{busy=false;draw()}}
+async function write(payload,verify){
+ if(busy)return;
+ busy=true;version++;const previous=data;
+ try{
+  if(payload.action==='presence'){
+   const rows=new Set(payload.people.map(p=>p.row));
+   data={...data,arrived:data.arrived.filter(a=>!rows.has(a.row)).concat(payload.present?payload.people:[])};
+  }
+  updatePresence();$('msg').classList.add('saving');$('msg').textContent='Salvando…';
+  await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,key})});
+  const d=await queryJSONP();accept(d);if(!verify(d))throw Error('Confira o status e tente novamente.');
+  $('msg').textContent=(d.alerts||[]).join(' • ');
+ }catch(e){data=previous;updatePresence();$('msg').textContent=e.message;try{accept(await queryJSONP())}catch{}}
+ finally{busy=false;$('msg').classList.remove('saving');updatePresence()}
+}
+function updatePresence(){
+ const guests=data.guests.filter(g=>yes.has(g.status));
+ const people=new Map(guests.map(g=>[g.row,g]));
+ $('count').textContent=guests.filter(isHere).length+' de '+guests.length+' presentes';
+ for(const group of $('list').querySelectorAll('details.table')){
+  const buttons=Array.from(group.querySelectorAll('button.mark'));
+  let count=0;
+  for(const button of buttons){
+   const g=people.get(Number(button.dataset.row));if(!g)continue;
+   const here=isHere(g);if(here)count++;
+   const label=here?'✓ Presente':'Não chegou';
+   if(button.textContent!==label)button.textContent=label;
+   button.className='mark '+(here?'here':'away');button.setAttribute('aria-pressed',String(here));button.setAttribute('aria-label',g.name+' — '+label);
+   button.setAttribute('aria-disabled',String(busy));
+  }
+  group.querySelector('summary small').textContent=count+'/'+buttons.length+' presentes';
+  const bulk=group.querySelector('.bulk');if(bulk){bulk.hidden=count===buttons.length;bulk.disabled=busy}
+ }
+ for(const select of $('list').querySelectorAll('select'))select.disabled=busy;
+}
+$('list').addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea,select'))e.preventDefault()});
 function mark(guests,present,table){const people=guests.map(g=>({id:guestId(g),row:g.row}));write({action:'presence',people,present,table},d=>people.every(p=>d.arrived.some(a=>a.row===p.row||a.id===p.id)===present))}
-function row(g){const node=el('div','','row'),info=el('div'),s=seat(g),here=isHere(g);info.append(el('strong',g.name),el('small',[g.family,s?'Mesa '+s.table+' · cadeira '+s.seat:'Sem mesa'].filter(Boolean).join(' • ')));const b=el('button',here?'✓ Presente':'Não chegou','mark '+(here?'here':'away'));b.disabled=busy;b.setAttribute('aria-pressed',String(here));b.setAttribute('aria-label',g.name+' — '+(here?'Presente':'Não chegou'));b.onclick=()=>mark([g],!here,0);node.append(info,b);
+function row(g){const node=el('div','','row'),info=el('div'),s=seat(g),here=isHere(g);info.append(el('strong',g.name),el('small',[g.family,s?'Mesa '+s.table+' · cadeira '+s.seat:'Sem mesa'].filter(Boolean).join(' • ')));const b=el('button',here?'✓ Presente':'Não chegou','mark '+(here?'here':'away'));b.dataset.row=g.row;b.setAttribute('aria-pressed',String(here));b.setAttribute('aria-label',g.name+' — '+(here?'Presente':'Não chegou'));b.onclick=()=>mark([g],!isHere(g),0);node.append(info,b);
 if(!s){const det=el('details','','assign');det.dataset.id=g.row;det.append(el('summary','Escolher mesa'));const select=el('select');select.setAttribute('aria-label','Escolher mesa de '+g.name);select.append(new Option('Selecione a mesa',''));for(let t=1;t<=17;t++){const spot=data.seats.find(x=>x.table===t&&!x.row&&!data.plan.some(p=>p.table===t&&p.seat===x.seat));if(spot)select.append(new Option('Mesa '+t,t+','+spot.seat))}select.disabled=busy;select.onchange=()=>{if(!select.value)return;const [table,chair]=select.value.split(',').map(Number);write({action:'assign',table,seat:chair,row:g.row},d=>d.plan.some(p=>p.row===g.row&&p.table===table&&p.seat===chair))};det.append(select);info.append(det)}return node}
 function draw(){
  if(!data)return;
@@ -30,7 +71,7 @@ function draw(){
  if(hits.length)head.append(el('span',hits.map(g=>g.name+(g.family?' · '+g.family:'')).join(' / '),'preview'));
  box.append(head);
  for(const g of members){const item=row(g);if(q&&matches(g))item.classList.add('found');box.append(item)}
- const remaining=members.filter(g=>!isHere(g));if(t&&remaining.length){const b=el('button','Marcar mesa presente','here bulk');b.disabled=busy;b.onclick=()=>mark(remaining,true,t);box.append(b)}
+ const remaining=members.filter(g=>!isHere(g));if(t&&members.length){const b=el('button','Marcar mesa presente','here bulk');b.disabled=busy;b.hidden=!remaining.length;b.onclick=()=>mark(members.filter(g=>!isHere(g)),true,t);box.append(b)}
  if(!members.length)box.append(el('p','Sem convidados previstos.'));
  list.append(box);
  }
@@ -41,4 +82,5 @@ function draw(){
 }
 $('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();refresh()};$('search').oninput=draw;setInterval(()=>{if(data&&!document.hidden&&!document.activeElement?.matches('select'))refresh()},15000);
 </script></body></html>
+
 
