@@ -83,7 +83,7 @@ async function sendPending(){
 }
 $('retrySync').onclick=()=>{failed=false;queueStatus();scheduleSend()};
 window.addEventListener('online',()=>{failed=false;queueStatus();scheduleSend()});
-function row(g){const node=el('div','','row'),info=el('div'),s=seat(g),here=isHere(g);info.append(el('strong',g.name),el('small',[g.family,s?'Mesa '+s.table+' · cadeira '+s.seat:'Sem mesa'].filter(Boolean).join(' • ')));const control=el('label','','presence'),toggle=el('input');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.dataset.row=g.row;toggle.checked=here;toggle.disabled=busy;toggle.setAttribute('aria-label','Presença de '+g.name+' · '+g.family);toggle.onchange=()=>mark([g],toggle.checked,0);control.append(toggle,el('span','','rail'),el('span',here?'Presente':'Não chegou','word'));node.append(info,control);
+function row(g){const node=el('div','','row'),info=el('div'),s=seat(g),here=isHere(g);info.append(el('strong',g.name),el('small',[g.family,s?'Mesa '+s.table:'Sem mesa'].filter(Boolean).join(' • ')));const control=el('label','','presence'),toggle=el('input');toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.dataset.row=g.row;toggle.checked=here;toggle.disabled=busy;toggle.setAttribute('aria-label','Presença de '+g.name+' · '+g.family);toggle.onchange=()=>mark([g],toggle.checked,0);control.append(toggle,el('span','','rail'),el('span',here?'Presente':'Não chegou','word'));node.append(info,control);
 if(!s){const det=el('details','','assign');det.dataset.id=g.row;det.append(el('summary','Escolher mesa'));const select=el('select');select.setAttribute('aria-label','Escolher mesa de '+g.name);select.append(new Option('Selecione a mesa',''));for(let t=1;t<=17;t++){const spot=data.seats.find(x=>x.table===t&&!x.row&&!data.plan.some(p=>p.table===t&&p.seat===x.seat));if(spot)select.append(new Option('Mesa '+t,t+','+spot.seat))}select.disabled=busy||sending||outbox.size>0;select.onchange=()=>{if(!select.value)return;const [table,chair]=select.value.split(',').map(Number);write({action:'assign',table,seat:chair,row:g.row},d=>d.plan.some(p=>p.row===g.row&&p.table===table&&p.seat===chair))};det.append(select);info.append(det)}return node}
 function draw(){
  if(!data)return;
@@ -112,6 +112,7 @@ function draw(){
 }
 $('login').onsubmit=e=>{e.preventDefault();key=$('key').value.trim();refresh()};$('search').oninput=draw;setInterval(()=>{if(data&&!document.hidden&&!document.activeElement?.matches('select'))refresh()},15000);
 </script></body></html>
+
 
 
 
