@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Encontre sua mesa | Caroline & Gabriel</title>
+  <style>
+    :root{--green:#2d4a38;--olive:#738568;--gold:#b9a16b;--cream:#f7f5ef;--line:#ded9c9}
+    *{box-sizing:border-box}html{min-height:100%}body{margin:0;background:var(--cream);color:var(--green);font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.45}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 85% 0%,#e9eadb,transparent 35%)}
+    .wrap{position:relative;max-width:540px;margin:0 auto;padding:58px 20px 45px;text-align:center}.flourish{font-size:33px;line-height:1;color:var(--olive)}
+    .eyebrow{font-size:.7rem;font-weight:750;letter-spacing:.29em;text-transform:uppercase;color:#7e865e;margin:23px 0 8px}
+    h1{font-family:Georgia,serif;font-size:clamp(2.3rem,9vw,3.4rem);line-height:1.12;letter-spacing:-.035em;font-weight:400;margin:9px 0 13px}
+    .lead{margin:0 auto 29px;color:#596a56;max-width:370px;font-size:1rem}
+    .card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 45px #233b2912;padding:30px 24px;text-align:left}
+    label{display:block;font-size:.9rem;font-weight:700;margin-bottom:9px}
+    input{width:100%;height:53px;border:1px solid #c9cebf;border-radius:12px;padding:0 14px;font-size:16px;color:#2d4a38;background:#fff}
+    input:focus{outline:3px solid #cddbc5;border-color:#6f8664}
+    button{border:0;width:100%;margin-top:14px;background:var(--green);color:#fff;border-radius:12px;min-height:54px;font-size:1rem;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.65;cursor:wait}.hint{font-size:.8rem;color:#697463;margin:11px 0 0}
+    #message{min-height:1em;margin:18px auto;color:#874b3d;text-align:center}
+    #result{display:none;margin-top:20px;text-align:center}.mesa{font-family:Georgia,serif;font-size:4.4rem;line-height:1.15;font-weight:400;color:var(--green)}
+    .result-title{color:#72816d;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:750}
+    .divider{height:1px;background:var(--line);margin:23px 0}.names{list-style:none;margin:14px 0 2px;padding:0;text-align:left}
+    .names li{padding:9px 0;border-bottom:1px solid #ece9df}.names li:last-child{border:0}
+    .names .me{font-weight:750;color:var(--green)}.footer{font-size:.8rem;color:#7b8576;margin:25px auto}
+    .reset{background:#e6e9df;color:var(--green);margin-top:22px}
+    @media (max-width:380px){.card{padding:24px 18px}.wrap{padding-top:40px}}
+  </style>
+</head>
+<body><main class="wrap"><div class="flourish" aria-hidden="true">❦</div>
+  <p class="eyebrow">Recepção do casamento</p><h1>Caroline <span style="color:#a49771">&</span> Gabriel</h1>
+  <p class="lead">Seja bem-vindo! Digite seu nome para encontrar sua mesa e conhecer quem estará com você.</p>
+  <section id="searchCard" class="card">
+    <form id="form"><label for="guestName">Seu nome completo</label>
+      <input id="guestName" name="guestName" type="text" autocomplete="name" placeholder="Ex.: Edvania Brito" maxlength="120" required>
+      <p class="hint">Use o nome e a família que constam no convite.</p>
+      <button id="find" type="submit">Confirmar e localizar minha mesa</button>
+    </form><p id="message" role="status" aria-live="polite"></p>
+  </section>
+  <section id="result" class="card" aria-live="polite">
+    <div class="result-title">Sua mesa é a</div><div id="tableNumber" class="mesa"></div>
+    <p id="welcome"></p><div class="divider"></div>
+    <div class="result-title">Pessoas da sua mesa</div><ul id="companions" class="names"></ul>
+    <button id="again" class="reset" type="button">Consultar outro nome</button>
+  </section>
+  <p class="footer">Não encontrou seu nome? A equipe de recepção pode ajudar.</p>
+</main><script>
+// COLE A URL /exec da implantação NOVA do arquivo Code.gs, SEM colocar uma chave secreta aqui.
+const SCRIPT_URL = 'COLE_AQUI_A_URL_DO_NOVO_APPS_SCRIPT';
+const $=id=>document.getElementById(id);
+function consultar(nome){return new Promise((resolve,reject)=>{
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(SCRIPT_URL))return reject(new Error('A consulta de mesas ainda não foi ativada. Procure a recepção.'));
+  const callback='lookupMesa_'+Date.now()+'_'+Math.floor(Math.random()*10000);const s=document.createElement('script');let ended=false;
+  const finish=(error,value)=>{if(ended)return;ended=true;clearTimeout(timer);delete window[callback];s.remove();error?reject(error):resolve(value)};
+  const timer=setTimeout(()=>finish(new Error('A consulta demorou demais. Tente novamente.')),18000);
+  window[callback]=value=>finish(null,value);
+  s.onerror=()=>finish(new Error('Não foi possível acessar a lista de mesas. Procure a recepção.'));
+  s.src=SCRIPT_URL+'?callback='+encodeURIComponent(callback)+'&nome='+encodeURIComponent(nome)+'&_='+Date.now();document.head.append(s);
+})}
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();const nome=$('guestName').value.trim();if(nome.length<4)return;
+ $('message').textContent='Consultando…';$('find').disabled=true;
+ try{const r=await consultar(nome);if(!r.ok){$('message').textContent=r.mensagem||'Não localizamos sua mesa.';return}
+  $('tableNumber').textContent=String(r.mesa).padStart(2,'0');$('welcome').textContent='Bem-vindo(a), '+r.convidado+'!';
+  const ul=$('companions');ul.replaceChildren();for(const p of r.integrantes){const li=document.createElement('li');li.textContent=p;if(p===r.convidado)li.className='me';ul.append(li)}
+  $('searchCard').hidden=true;$('result').style.display='block';window.scrollTo({top:0,behavior:'smooth'});
+ }catch(err){$('message').textContent=err.message||'Falha na consulta.'}finally{$('find').disabled=false}
+});
+$('again').addEventListener('click',()=>{$('result').style.display='none';$('searchCard').hidden=false;$('guestName').value='';$('message').textContent='';$('guestName').focus()});
+</script></body></html>
